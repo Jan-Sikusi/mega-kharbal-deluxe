@@ -1,5 +1,5 @@
 // Indexed art. Sprites use tiles in VDP column order.
-export const palette=[0x000,0x200,0x420,0x640,0x862,0xca6,0xeee,0xee0,0xc80,0x064,0x08e,0x0ce,0x48e,0x622,0x402,0xec8]
+export const palette=[0x000,0x200,0x040,0x062,0x0a4,0xcc8,0xeee,0xee0,0xa40,0x068,0x08a,0x46a,0x628,0x082,0xc86,0xea6]
 export const tiles=[],map=[]
 const ids=new Map()
 function tile(pixel,unique=false,mirrorY=false){
@@ -24,7 +24,7 @@ function tile(pixel,unique=false,mirrorY=false){
 tile(()=>0)
 
 // Fourth palette line: dusk sky, ridge silhouettes and stadium lights.
-export const dusk=[0,0x200,0x402,0x624,0x846,0x86a,0x88e,0x6ae,0x8ee,0xeee,0x422,0x644,0x866,0xca6,0xee8,0xa6e]
+export const dusk=[0,0x200,0x420,0x642,0x864,0xa86,0xc8a,0x68c,0x8ce,0xeee,0x422,0x844,0xa66,0xea8,0xcc8,0xa6a]
 function skyline(x,y,style=0){
  const t=y-16,dx=x-256
  if(t<0)return 1
@@ -114,15 +114,14 @@ export function field(x,y,close=false){
  if(r<32)return r<28?3:4
  if(a<1)return 5
  if((Math.abs(a-187)<1.2&&b<48)||(a>187&&Math.abs(b-47)<1.2))return team
- if(a>187&&b<47)return (Math.floor(u)+y)%6===0?4:2
+ if(a>187&&b<47)return 2
  const seam=a%32<1||b%22<1
  if(seam)return a%32<2&&b%22<2?5:3
  // Broken pools of reflected light under the towers and centre stripe.
  const beam=Math.abs(u-108)
- if(beam<11+(y-56)*.12&&y<146){
+ if(beam<8&&y<110){
   const grain=(Math.floor(u)*13+(y%8)*7)%16
-  if(grain<2&&y<92&&beam<8)return 4
-  if(grain<6-(y-56)/22)return 3
+  if(grain<3)return 3
  }
  if(a<21&&y<98&&(Math.floor(u)+y*5)%8<2)return 4
  if(a>57&&a<85&&b>64&&b<77&&Math.abs(a%10-2-(b-64)*.38)<1.5)return 4
@@ -140,7 +139,7 @@ function surfaceTile(draw,x,y,sky=false,mirror=false){
   // Carry the grass across tiles containing stripes and arcs. Decorate
   // only new terrain patterns, never a shared HUD or sprite pattern.
   if(mirror&&!sky&&tiles.length>first){
-   for(let v=0;v<8;v++){
+   for(const v of [2,6]){
     const u=(5*v+x+y)&7,k=v*4+(u>>1),shift=u%2?0:4
     const pixel=(pattern[k]>>shift)&15
     if(pixel===2||pixel===13)pattern[k]^=15<<shift
@@ -154,8 +153,7 @@ function surfaceTile(draw,x,y,sky=false,mirror=false){
  return tile((u,v)=>{
   if(sky)return u===((seed*3+1)&7)&&v===seed+2?light:base
   const tuft=(u+v*3+seed*5)&7
-  if(tuft===0||tuft===1&&((v+seed)&3)===0)return light
-  if(v===seed*2&&u===(7-seed)&&base!==1)return base===3?4:3
+  if(tuft===0)return light
   return base
  })
 }
@@ -216,22 +214,60 @@ export const ball=bake(scale=>sprite((x,y)=>{
  if(Math.hypot(u+1,v+1)<3||r>7&&Math.cos(5*Math.atan2(v,u))>.57)return 3
  return u+v>9?4:u+v>4?5:6
 },24))
-const font={
- ':':'02020',
- 6:'74757',8:'75757',9:'75717',7:'71111','%':'51245',0:'75557',1:'26227',2:'71747',3:'71717',4:'55711',5:'74717',
- A:'25755',B:'65656',C:'74447',D:'65556',E:'74647',F:'74644',G:'74557',
- H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'57775',
- O:'75557',P:'75744',R:'75655',S:'74717',T:'72222',U:'55557',V:'55552',X:'55255',Y:'55222',W:'55575',' ':'00000'
+// The Genesis has no system font. Each glyph is 6x7 inside an 8x8 tile.
+const font=Object.fromEntries(Object.entries({
+ ' ':'000000 000000 000000 000000 000000 000000 000000',
+ ':':'000000 001100 001100 000000 001100 001100 000000',
+ 0:'011110 100001 100011 100101 101001 110001 011110',
+ 1:'001100 011100 001100 001100 001100 001100 011110',
+ 2:'011110 100001 000001 001110 011000 110000 111111',
+ 3:'011110 100001 000001 001110 000001 100001 011110',
+ 4:'000110 001110 011110 110110 111111 000110 000110',
+ 5:'111111 110000 111110 000001 000001 100001 011110',
+ 6:'001110 011000 110000 111110 110001 110001 011110',
+ 7:'111111 000011 000110 001100 011000 011000 011000',
+ 8:'011110 100001 100001 011110 100001 100001 011110',
+ 9:'011110 100001 100001 011111 000001 000110 111000',
+ A:'011110 100001 100001 111111 100001 100001 100001',
+ B:'111110 100001 100001 111110 100001 100001 111110',
+ C:'011110 100001 110000 110000 110000 100001 011110',
+ D:'111110 100001 100001 100001 100001 100001 111110',
+ E:'111111 110000 110000 111110 110000 110000 111111',
+ F:'111111 110000 110000 111110 110000 110000 110000',
+ G:'011110 100001 110000 110111 100001 100001 011111',
+ H:'100001 100001 100001 111111 100001 100001 100001',
+ I:'011110 001100 001100 001100 001100 001100 011110',
+ J:'001111 000110 000110 000110 110110 110110 011100',
+ K:'100011 100110 101100 111000 101100 100110 100011',
+ L:'110000 110000 110000 110000 110000 110000 111111',
+ M:'100001 110011 101101 100001 100001 100001 100001',
+ N:'100001 110001 101001 100101 100011 100001 100001',
+ O:'011110 100001 100001 100001 100001 100001 011110',
+ P:'111110 100001 100001 111110 110000 110000 110000',
+ Q:'011110 100001 100001 100001 100101 100011 011101',
+ R:'111110 100001 100001 111110 101100 100110 100011',
+ S:'011111 110000 110000 011110 000011 000011 111110',
+ T:'111111 001100 001100 001100 001100 001100 001100',
+ U:'100001 100001 100001 100001 100001 100001 011110',
+ V:'100001 100001 100001 100001 100001 010010 001100',
+ W:'100001 100001 100001 100001 101101 110011 100001',
+ X:'100001 100001 010010 001100 010010 100001 100001',
+ Y:'100001 100001 010010 001100 001100 001100 001100',
+ Z:'111111 000011 000110 001100 011000 110000 111111'
+}).map(([name,rows])=>[name,rows.split(' ').map(bits=>parseInt(bits,2))]))
+function pixel(ch,x,y){
+ const rows=font[ch]
+ if(!rows)throw Error('missing glyph '+JSON.stringify(ch))
+ if(x<0||x>5||y<0||y>6)return 0
+ return (rows[y]&(32>>x))?1:0
 }
-export const digits=Array.from({length:6},(_,n)=>sprite((x,y)=>
- y<15&&x<12&&(font[n][Math.floor(y/3)]&(4>>Math.floor(x/4)))?6:0))
-const startLetters=Object.fromEntries([...'STAR'].map(c=>[c,sprite((x,y)=>
- y<15&&x<12&&(font[c][Math.floor(y/3)]&(4>>Math.floor(x/4)))?15:0)]))
+export const digits=Array.from({length:6},(_,n)=>sprite((x,y)=>x<12&&y<14&&pixel(String(n),x>>1,y>>1)?6:0))
+const startLetters=Object.fromEntries([...'STAR'].map(c=>[c,sprite((x,y)=>x<12&&y<14&&pixel(c,x>>1,y>>1)?15:0)]))
 export const startWord=[...'START'].map(c=>startLetters[c])
-export const caption=s=>Array.from(s,c=>tile((x,y)=>y>=1&&y<=5&&x<6&&(font[c][y-1]&(4>>(x>>1)))?6:0))
+export const caption=s=>Array.from(s,c=>tile((x,y)=>pixel(c,x-1,y)?6:0))
 export const numerals=caption('0123456789')
 if(numerals.some((id,i)=>id!==numerals[0]+i))throw Error('HUD digits must be contiguous')
-map.splice(10,20,...Array.from(' MEGA KHARBAL DELUXE',c=>tile((x,y)=>y>=1&&y<=5&&x<6&&(font[c][y-1]&(4>>(x>>1)))?6:1)))
+map.splice(10,20,...Array.from(' MEGA KHARBAL DELUXE',c=>tile((x,y)=>pixel(c,x-1,y)?6:1)))
 
 export const shadow=tiles.length
 for(const height of [1,.84,.68])bake(scale=>sprite((x,y)=>{
@@ -241,7 +277,10 @@ for(const height of [1,.84,.68])bake(scale=>sprite((x,y)=>{
 export const jet=sprite((x,y)=>Math.abs(x-8)+Math.abs(y-8)<5?(x%2?11:10):0)
 
 // Title and setup use a separate name table. The pitch remains resident.
-export const titleRows=[7,9,11,12,14,15,17,18,20,22,23,25]
+export const homeRows=[10,18,21]
+export const formatRows=[10]
+export const matchRows=[8,10,12,14,16,18,20,22,24]
+export const titleRows=homeRows
 export const crestBase=tiles.length
 for(let i=0;i<24;i++)tile(()=>0,true)
 export const skyBase=tiles.length
@@ -255,27 +294,12 @@ export function skyArt(style){
  }
  return bytes
 }
-export function lobby(){
+export function lobby(page='home'){
  const table=Array(2048).fill(tile(()=>1))
  function label(x,y,s){ table.splice(y*64+x,s.length,...caption(s)) }
+ const hairline=tile((u,v)=>v===7?15:1)
  for(let y=0;y<28;y++)for(let x=0;x<40;x++){
-  if(y===0||y===6||y===26)table[y*64+x]=tile((u,v)=>v<2?(x<20?7:10):1)
-  else if(x<3||x>36)table[y*64+x]=tile((u,v)=>{
-   const side=x<3?7:10
-   const line=(u+(x<3?v:7-v))&7
-   if((x===2||x===37)&&line===0)return y%4===0?side:4
-   return line<2?3:line===2?2:1
-  })
-  else if(y>=7&&y<=25){
-   const action=[7,9,20,25].includes(y)
-   table[y*64+x]=tile((u,v)=>{
-    if(x===7&&action)return u===v||u===7-v?7:1
-    if(x===33&&action)return u===v||u===7-v?10:1
-    if(action&&x>7&&x<33)return v===7?3:2
-    if(x<5||x>34)return (u^v)===3?3:1
-    return ((u+v*3)&7)===0?2:1
-   })
-  }
+  if(y===6)table[y*64+x]=hairline
  }
  const title='KHARBAL'
  const logo={
@@ -288,15 +312,33 @@ export function lobby(){
   table[(1+j)*64+10+i]=tile((u,v)=>{
    const y=j*8+v,x=(i%3)*8+u
    const ink=(a,b)=>a>=0&&a<20&&b>=0&&b<28&&(logo[letter][b>>2]&(16>>(a>>2)))
-   if(ink(x,y))return y<9?6:y<12?5:y===12?1:y%4===0?(i<12?8:11):i<12?7:10
-   return ink(x-2,y-3)?4:1
+   if(ink(x,y))return y<10?6:y<16?5:i<12?7:10
+   return 1
   })
  }
  label(5,1,'MEGA')
  label(31,4,'DELUXE')
  label(12,5,'ROCKET CAR SOCCER')
- for(const [i,name] of ['PLAY MATCH','TRAINING','FORMAT','P2 CONTROL','P1 TEAM','P2 TEAM','LEFT PAINT','RIGHT PAINT','OPTIONS','STADIUM','MUSIC','TUTORIAL'].entries())label(9,titleRows[i],name)
- label(6,27,'UP DOWN   EDIT LR   START GO')
+ if(page==='home'){
+  label(9,homeRows[0],'PLAY')
+  label(9,homeRows[1],'TRAINING')
+  label(9,homeRows[2],'TUTORIAL')
+  label(14,27,'START')
+ }else if(page==='format'){
+  function card(x0,x1,y,color){
+   const cap=tile((u,v)=>v<3?color:1)
+   for(let x=x0;x<=x1;x++)table[y*64+x]=cap
+  }
+  card(4,17,8,7)
+  card(22,35,8,10)
+  label(8,10,'1V1')
+  label(26,10,'2V2')
+  label(6,27,'LR CARD    START    B BACK')
+ }else{
+  label(8,6,'THIS MATCH')
+  for(const [i,name] of ['P2 CONTROL','P1 TEAM','P2 TEAM','LEFT PAINT','RIGHT PAINT','PLAY TO','STADIUM','MUSIC','RULES'].entries())label(8,matchRows[i],name)
+  label(6,27,'LR EDIT    START    B BACK')
+ }
  return table
 }
 

@@ -8,17 +8,23 @@ Run `node src/build.mjs` with Node.js 20, then open `build/mega-kharbal-deluxe.b
 
 ### Title screen
 
-Use up and down to move your numbered cursor. Left and right change the selected value. Press Start or A on PLAY MATCH, TRAINING, TUTORIAL or OPTIONS. The first pad starts on PLAY MATCH. Pad two starts on its paint row. Both pads can edit the setup.
+Only pad 1 can use the title. Pad 2 does nothing there. The choices are **Play**, **Training**, and **Tutorial**. Start or A on Play opens the match cards. Left and right choose **1V1** or **2V2**, Start opens that match, and B returns to the title. Training and Tutorial start immediately.
 
-- **Training** puts one car and a ball on the pitch with unlimited boost. Goals reset the kickoff without keeping score. Press Start, then A to reset early. Press Start, then B to return to the title.
-- **1v1** puts the two slots on opposing teams. Set P2 CONTROL to BOT for solo or HUMAN for local versus.
+The match screen is everything about this game: who plays, which goal each pad defends, team colors, how long you play, the stadium and the music. Left and right edit the highlighted row. Start or A kicks off. B returns to the cards. Both pads can edit this screen. Pad two starts on its paint row.
+
+- **P2 Control** is BOT for solo or HUMAN for a second pad.
+- **1v1** puts the two slots on opposing teams. Switching a team keeps the other side opposite.
 - **2v2** fills the open slots with bots. For co-op, choose HUMAN and put both players on the same team. For versus, choose opposite sides. Choose BOT to play with three bots.
 - **Team** is the goal you defend. Human cars have numbered markers. Bots have arrows.
-- **Left Paint** and **Right Paint** color the entire team, including bots, markers and goal trim. The selector skips the opposing color. Switching sides changes your car to the new team color.
+- **Left Paint** and **Right Paint** color the entire team, including bots, markers and goal trim. The selector skips the opposing color.
+- **Play To** is the length of this match: 5 minutes, or first to 1, 3, 5, 7 or 9 goals.
+- **Rules** opens controls, drag, the ceiling cage and bot difficulty. Start, A or B returns to the match screen. Those same rows are on the pause menu. While paused, the length row is the NEXT match.
+
+**Training** puts one car and a ball on the pitch with unlimited boost. Goals reset the kickoff without keeping score. Press Start, then A to reset early. Press Start, then B to return to the title.
 
 ### Match rules and mutators
 
-**OPTIONS** groups MATCH, DRAG, CAGE and BOTS with the controller settings. Use Up and Down to select a row and Left and Right to change it. The match rule appears as NEXT when paused. It applies to the next match or rematch.
+Length is chosen on the match screen before kickoff. Drag, the cage and bot difficulty live under Rules, and on pause. Use Up and Down to select a row and Left and Right to change it. A length change made while paused applies to the next match or rematch.
 
 - **5 MIN** is the default. The clock runs only during live play. Pauses, kickoff countdowns and goal celebrations stop the clock. A tied game at zero continues in sudden-death overtime.
 - **1, 3, 5, 7 or 9 GOAL** replaces the clock with a target. The first team to reach it wins.
@@ -32,7 +38,7 @@ Press Start after completing the course to return to the title. During a lesson,
 
 ### Stadiums and music
 
-On the title screen, use Left and Right on STADIUM and MUSIC. AUTO pairs each stadium with its score. Choose any track independently or select OFF for effects only. The arenas share dimensions and physics.
+On the match screen, use Left and Right on STADIUM and MUSIC. AUTO pairs each stadium with its score. Choose any track independently or select OFF for effects only. The arenas share dimensions and physics.
 
 | Stadium | Visual theme | Original score |
 | --- | --- | --- |
@@ -54,7 +60,7 @@ Each match opens with **3, 2, 1, START** and repeats the countdown after every g
 
 ### Bot difficulty
 
-Open OPTIONS or pause with Start. Select BOTS and press left or right. The shared setting applies to teammates and opponents until reset. Training stays solo.
+Open RULES on the match screen, or pause with Start. Select BOTS and press left or right. The shared setting applies to teammates and opponents until reset. Training stays solo.
 
 - **Easy** checks the play every eight frames. It lines up shots, uses boost and recovers behind the ball, but gives you more time to change direction.
 - **Medium** is the default. It reacts every four frames and anticipates moving passes farther ahead.
@@ -64,7 +70,7 @@ In 2v2 a supporting bot covers its own side and steps forward to intercept. Bots
 
 ### Ball drag
 
-Open OPTIONS or pause with Start. Highlight DRAG and use left or right to select OFF, LOW, MED (default) or HIGH. Every setting starts shots at full speed. Drag slows the ball as it rolls, including after rebounds. OFF allows indefinite rolling. Airborne shots keep their horizontal speed until landing. Changes take effect on resume and carry across matches and Training until reset.
+Open RULES on the match screen, or pause with Start. Highlight DRAG and use left or right to select OFF, LOW, MED (default) or HIGH. Every setting starts shots at full speed. Drag slows the ball as it rolls, including after rebounds. OFF allows indefinite rolling. Airborne shots keep their horizontal speed until landing. Changes take effect on resume and carry across matches and Training until reset.
 
 ### Driving
 

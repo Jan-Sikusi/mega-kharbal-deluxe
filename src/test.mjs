@@ -1,6 +1,6 @@
 // Execute the emitted integer game loop in isolation. No VDP or I/O model.
 import assert from 'node:assert/strict'
-import {pitchMap,verticalPan,offscreen,pan,overview,drag,roster,title,row,training,colors,sides,duos,options,key,objects,rom,labels,players,X,Y,Z,VX,VY,VZ,vs,delay} from './build.mjs'
+import {pitchMap,verticalPan,offscreen,pan,overview,drag,roster,title,row,training,colors,sides,duos,options,key,objects,rom,labels,players,X,Y,Z,VX,VY,VZ,vs,delay,menuPage} from './build.mjs'
 const ram=new Int16Array(65536),[p,q]=players
 const signed=x=>x<<16>>16
 const video=[],effects=[]
@@ -216,16 +216,20 @@ function menuInput(edge,stop='wait',player=p){
 ram.fill(0);run('init','wait')
 assert.equal(ram[title],1)
 assert.equal(ram[vs],0)
+assert.equal(ram[menuPage],0)
 video.length=0;run('drawTitle','input')
-assert.equal(video.filter(([a])=>a===0xc00000).length,112)
-menuInput(2);menuInput(2);menuInput(8)
+menuInput(2,'wait',q);menuInput(8,'wait',q)
+assert.equal(ram[row],0);assert.equal(ram[duos],0)
+menuInput(128,'wait');assert.equal(ram[menuPage],1)
+menuInput(8)
 assert.equal(ram[duos],1)
-menuInput(2);menuInput(8);assert.equal(ram[vs],1)
+menuInput(128,'wait');assert.equal(ram[menuPage],2)
+menuInput(8);assert.equal(ram[vs],1)
 menuInput(2);menuInput(8)
 assert.deepEqual(sides.slice(0,2).map(a=>ram[a]),[1,1])
 menuInput(8,'wait',q);assert.equal(ram[colors[1]],2)
-ram[row]=6;menuInput(4);assert.equal(ram[colors[0]],5)
-ram[row]=0;menuInput(128,'frame')
+ram[row]=3;menuInput(4);assert.equal(ram[colors[0]],5)
+menuInput(128,'frame')
 assert.ok(ram[p.x]>160&&ram[q.x]>160)
 const spawnX=roster.map(c=>ram[c.x])
 assert.equal(new Set(roster.map(c=>[ram[c.x],ram[c.y]].join())).size,4)
@@ -241,15 +245,15 @@ assert.deepEqual(roster.slice(1).map(c=>ram[c.x]),[248,72,72])
 ram[X]=1027;ram[VX]=12;step()
 assert.equal(ram[X],160);assert.equal(ram[q.score]+ram[p.score],0)
 run('title','wait');assert.equal(ram[duos],1);assert.equal(ram[training],0)
-ram[row]=2;menuInput(4);assert.equal(ram[duos],0)
+menuInput(128,'wait');menuInput(4);assert.equal(ram[duos],0)
 assert.notEqual(ram[sides[0]],ram[sides[1]])
-ram[row]=5;menuInput(8);assert.notEqual(ram[sides[0]],ram[sides[1]])
+menuInput(128,'wait');ram[row]=2;menuInput(8);assert.notEqual(ram[sides[0]],ram[sides[1]])
 ram[row]=8;menuInput(128);assert.equal(ram[options],1)
-ram[p.edge]=16;run('settings','wait');assert.equal(ram[title],1)
+ram[p.edge]=16;run('settings','wait');assert.equal(ram[title],1);assert.equal(ram[menuPage],2)
 console.log('Title, team selection, paint, 2v2 co-op, training and return checks passed')
 
 ram.fill(0);run('init','wait');assert.equal(ram[drag],2)
-ram[row]=8;menuInput(128);ram[p.edge]=1;run('settings','wait');run('settings','wait');run('settings','wait');run('settings','wait')
+ram[row]=0;menuInput(128,'wait');menuInput(128,'wait');ram[row]=8;menuInput(128);ram[p.edge]=1;run('settings','wait');run('settings','wait');run('settings','wait');run('settings','wait')
 assert.equal(ram[p.row],4)
 ram[p.edge]=8;run('settings','wait');assert.equal(ram[drag],3)
 ram[p.edge]=4;run('settings','wait');assert.equal(ram[drag],2)
@@ -322,7 +326,7 @@ import {marker,playerTags} from './art.mjs'
 reset()
 // Both directions must skip the opponent's choice, including wraparound.
 for(const side of [0,1])for(const direction of [4,8]){
- ram[row]=6+side
+ ram[menuPage]=2;ram[row]=3+side
  const seen=new Set()
  for(let n=0;n<5;n++){
   menuInput(direction)
@@ -843,10 +847,10 @@ for(let i=0;i<3;i++){
  assert.equal(ram[music],0)
  for(let j=0;j<scores[i].length;j+=stride)assert.deepEqual(packet(),scores[i].subarray(j,j+stride))
  assert.deepEqual(packet(),scores[i].subarray(0,stride))
- ram[row]=9;menuInput(8)
+ ram[menuPage]=2;ram[row]=6;menuInput(8)
 }
 assert.equal(ram[stadium],0)
-ram[row]=10
+ram[menuPage]=2;ram[row]=7
 for(let i=0;i<3;i++){
  menuInput(8);assert.equal(ram[music],i+1);assert.equal(ram[songPos],0)
  assert.deepEqual(packet(),scores[i].subarray(0,stride))
@@ -854,7 +858,7 @@ for(let i=0;i<3;i++){
 menuInput(8);assert.deepEqual([...packet()],[159,191,223,255,40,0,40,1,40,2])
 menuInput(8);assert.equal(ram[music],0)
 console.log('Stadium palettes, crest bank, PSG playback, loops and mute passed')
-ram[row]=11;menuInput(128,'frame')
+ram[menuPage]=0;ram[row]=2;menuInput(128,'frame')
 assert.equal(ram[lesson],1);assert.equal(ram[training],1)
 function coach(text){
  run('frame','wait');video.length=0;run('render','input')
@@ -904,7 +908,7 @@ assert.equal(ram[lesson],7)
 coach('COMPLETE  START TO EXIT')
 ram[p.edge]=128;run('settings','wait');assert.equal(ram[lesson],0);assert.equal(ram[title],1)
 console.log('All six tutorial lessons completed through controller actions')
-ram[row]=11;ram[p.manual]=1
+ram[menuPage]=0;ram[row]=2;ram[p.manual]=1
 ram[key(0,0)]=16;ram[key(0,1)]=32;ram[key(0,2)]=64
 menuInput(128,'frame')
 coach('STEER HOLD A TO DRIVE')
@@ -994,10 +998,9 @@ ram[X]=1027;ram[VX]=12;run('update')
 for(let i=0;i<47;i++)run('update')
 run('update','wait');assert.equal(ram[finished],1)
 ram[p.edge]=16;run('settings','wait');assert.equal(ram[title],1)
-ram[row]=8;menuInput(128)
-ram[p.row]=7;ram[p.edge]=8;run('settings','wait')
+ram[menuPage]=2;ram[row]=5;menuInput(8)
 assert.equal(ram[rule],1)
-ram[p.edge]=128;run('settings','wait');ram[row]=0;menuInput(128,'frame')
+menuInput(128,'frame')
 assert.equal(ram[limit],1)
 ram[countdown]=0;ram[vs]=1;ram[rule]=0
 for(let i=0;i<61;i++)run('update')
