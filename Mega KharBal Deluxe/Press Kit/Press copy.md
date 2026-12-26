@@ -49,11 +49,11 @@ Tap A to jump. Tap Up to raise the nose. Hold B to fly. Try it with unlimited bo
 
 **1v1.mp4** — Five seconds from kickoff to the back of the net. Who gets first touch at your house? Mega KharBal Deluxe for Genesis. #Homebrew #MegaDrive
 
-**2v2.mp4** — Same ball. Same height. Opposite directions. Watch this 2v2 aerial 50/50 in slow motion. #MegaKharBalDeluxe #Genesis
+**2v2.mp4** — An aerial 50/50, a second touch and a goal. All in under four seconds. #MegaKharBalDeluxe #Genesis
 
 ## Media notes
 
-Credit Jan Sikusi. See [Media license](Media%20license.md). Both MP4s are software renders with scripted controls and original music. The 2v2 sequence starts from a staged aerial setup. The game resolves the challenge, shown in slow motion.
+Credit Jan Sikusi. See [Media license](Media%20license.md). Both MP4s are software renders with scripted controls and original music. The 2v2 sequence starts from a staged aerial setup. The game resolves the challenge and the follow-up shot at full speed.
 
 Poster.png and Banner.png are illustrated key art. Title.png, Kickoff.png and Aerial.png are 3x software renders made from the game's tile and sprite data. Stadiums.png combines skyline and midfield crops. The audio sampler approximates the cartridge's register data. These previews are not hardware captures.
 
