@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 68" width="392" height="68" role="img" aria-label="Download the ROM">
+  <path fill="#081531" d="M16 0H392L392 52L376 68H0V16Z"/>
+  <path fill="#12768a" d="M18 4H388V50L374 64H4V18Z"/>
+  <path fill="#48ffe1" d="M18 4H388V44L374 58H4V18Z"/>
+  <path fill="#cafff7" d="M18 4H388V8H14Z"/>
+  <path fill="#081531" d="M33 16H41V29H49L37 41L25 29H33ZM23 40H28V44H46V40H51V49H23Z"/>
+  <text x="66" y="41" font-family="Verdana,DejaVu Sans,sans-serif" font-weight="bold" font-size="25" fill="#081531">Download the ROM</text>
+  <path fill="#081531" d="M348 4H358L331 58H321ZM365 4H375L348 58H338Z"/>
+  <path fill="#ff882d" d="M382 4H388V12L365 58H355Z"/>
+</svg>

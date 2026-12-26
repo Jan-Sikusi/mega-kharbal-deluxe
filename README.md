@@ -1,14 +1,33 @@
 # Mega KharBal Deluxe
 
-A shared-screen car soccer game for Genesis by Jan Sikusi.
+<p align="center">
+  <a href="Mega%20KharBal%20Deluxe/Game.zip?raw=true"><img src="Mega%20KharBal%20Deluxe/Press%20Kit/Download.svg" width="392" alt="Download the ROM"></a><br>
+  <small>Genesis / Mega Drive · ZIP with the ROM and both licenses</small>
+</p>
 
-![Mega KharBal Deluxe](Mega%20KharBal%20Deluxe/Press%20Kit/Banner.png)
+![Mega KharBal Deluxe promotional banner](Mega%20KharBal%20Deluxe/Press%20Kit/Banner.png)
 
-[1v1 goal](Mega%20KharBal%20Deluxe/Press%20Kit/1v1.mp4) · [2v2 aerial challenge](Mega%20KharBal%20Deluxe/Press%20Kit/2v2.mp4) · [Press kit](Mega%20KharBal%20Deluxe/Press%20Kit)
+**Shared-screen car soccer for Genesis by Jan Sikusi.** Take on a bot in 1v1 or grab a second pad for 2v2. Drive up the wall, jump off the ceiling and boost into a shot before the ball drops.
+
+[Watch a 1v1 goal](Mega%20KharBal%20Deluxe/Press%20Kit/1v1.mp4) · [Watch a 2v2 aerial challenge](Mega%20KharBal%20Deluxe/Press%20Kit/2v2.mp4) · [Browse the press kit](Mega%20KharBal%20Deluxe/Press%20Kit/)
 
 ## Play
 
-Run `node src/build.mjs` with Node.js 20, then open `build/mega-kharbal-deluxe.bin` in a Genesis emulator using standard three-button pads. No dependencies are needed.
+Extract [Game.zip](Mega%20KharBal%20Deluxe/Game.zip?raw=true) and open `Mega KharBal Deluxe.bin` in a Genesis emulator. Select standard three-button pads. Try **Training** for unlimited boost or **Tutorial** for guided practice.
+
+To build from source, run `node src/build.mjs` with Node.js 20. The ROM lands in `build/mega-kharbal-deluxe.bin`. No dependencies are needed.
+
+## Screenshots
+
+<p align="center">
+  <img src="Mega%20KharBal%20Deluxe/Press%20Kit/Title.png" width="32%" alt="Title menu">
+  <img src="Mega%20KharBal%20Deluxe/Press%20Kit/Kickoff.png" width="32%" alt="Cars lining up at kickoff">
+  <img src="Mega%20KharBal%20Deluxe/Press%20Kit/Aerial.png" width="32%" alt="Aerial play above the pitch">
+</p>
+
+![Stadium skyline and midfield designs](Mega%20KharBal%20Deluxe/Press%20Kit/Stadiums.png)
+
+## Controls and setup
 
 ### Title screen
 
@@ -142,3 +161,7 @@ This build supports two local controllers. Four human players, alternate car bod
 ## Licensing
 
 [MIT](LICENSE) covers code and documentation. [CC BY 4.0](Mega%20KharBal%20Deluxe/Press%20Kit/Media%20license.md) covers original art, music and promotional media. Include both notices with ROM distributions. No trademark rights are granted.
+
+## Promotional poster
+
+<p align="center"><a href="Mega%20KharBal%20Deluxe/Press%20Kit/Poster.png"><img src="Mega%20KharBal%20Deluxe/Press%20Kit/Poster.png" width="480" alt="Mega KharBal Deluxe promotional poster"></a></p>
