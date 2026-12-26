@@ -49,6 +49,13 @@ for(const [c,p] of patches.entries()){
   ;[p.mult[op],p.tl[op],31,p.decay[op],c===0?16:4,0x40+p.release,0].forEach((v,i)=>initFM.push([0x30+16*i+offset,v]))
  }
 }
+// Each track opens with a two-bar call and answer. Bring it back over
+// the drop, then change the last response in the final refrain.
+const hooks=[
+ [[[0,7,2],[3,7,1],[4,11,3],[8,10,1],[10,7,2],[13,6,2]],[[0,4,3],[4,7,1],[6,9,2],[9,6,2],[12,7,4]]],
+ [[[0,11,5],[5,12,2],[7,14,5],[13,13,3]],[[0,11,4],[4,9,2],[6,8,3],[10,6,2],[12,7,4]]],
+ [[[0,7,1],[3,11,2],[6,7,1],[8,6,2],[11,4,1],[14,6,1]],[[0,7,2],[3,9,1],[5,6,2],[9,4,2],[12,3,1],[14,4,2]]]
+]
 function score(style){
  const bytes=[],root=keys[style],tick=ticks[style]
  function tone(c,n,level){
@@ -70,8 +77,9 @@ function score(style){
   const chord=chords[style][[0,0,2,1,2,1,0,2,1,0][part]][b]
   const hook=[3,6,8].includes(part),breakdown=part===4||part===9&&b>=6
   const variation=[0,1,3,2,1,0,3,1,2,0][part]
-  const motif=motifs[style][(variation+b+(b>=4?1:0))%4]
-  const transpose=[0,0,-2,2,-3,0,0,1,2,-2][part]+(b===5?2:b===7?-1:0)
+  const signature=(part===0&&b<4)||(hook&&b%4<2)
+  const motif=signature?hooks[style][b%2]:motifs[style][(variation+b+(b>=4?1:0))%4]
+  const transpose=signature?0:[0,0,-2,2,-3,0,0,1,2,-2][part]+(b===5?2:b===7?-1:0)
   for(let s=0;s<16;s++){
    const beat=s%4,fill=b===7&&s>=12,build=part===5&&b>=4
    const kick=!breakdown&&!(part===0&&b<2)&&!(build&&b===7&&s>=12)&&
@@ -81,22 +89,22 @@ function score(style){
    const bassBeat=style===2?[0,3,6,10,12,14].includes(s):beat===2||hook&&beat===3
    const bass=note(root-12,chord+(fill?4:beat===3?7:0))
    const keyHit=(style===1?[0,6,10,14]:style===2?[3,7,11,14]:[2,5,10,13]).includes(s)
-   const keysOn=keyHit&&(part!==0||b>=2)
-   const keyPitch=note(root+12,chord+[2,4,7,4][s>>2])
+   const keysOn=keyHit&&(part!==0||b>=2)||signature&&!!motif.find(([at])=>at===s)
+   const keyPitch=note(root+12,signature?(motif.find(([at])=>at===s)?.[1]??7)-7:chord+[2,4,7,4][s>>2])
    const event=motif.find(([at,,len])=>s>=at&&s<at+len)
    // The final refrain alternates high answers and syncopated stabs.
    const finale=part===8
-   const lead=event&&!(part===0&&b<4)&&!(part===5&&b>=6)&&!(part===9&&b>=4)
+   const lead=event&&!(part===5&&b>=6)&&!(part===9&&b>=4)
    const arp=note(root+12,chord+[[0,4,7,2,4,9,7,4],[0,2,4,7,9,4,2,7],[7,4,2,0,4,2,7,9]][style][(s+(b%2)*2)%8])
    const answer=motif.find(([at])=>at===s-3)
    for(let f=0;f<tick;f++){
     const age=lead?(s-event[0])*tick+f:0
-    const sustain=style===1?age/12:style===2?age*.86:age*.52
+    const sustain=style===1?age/12:style===2?age*.66:age*.36
     const mel=note(root+12,(lead?event[1]:0)+transpose+(finale&&s>=8?(b%2?2:-2):0))
-    tone(0,mel+(age>6?.12*Math.sin(age*.6):0)+(style===2&&age===0?.45:0),lead?8+sustain+(kick?1:0):15)
-    const echo=answer&&part!==0&&!breakdown&&part!==5
+    tone(0,mel+(age>6?.12*Math.sin(age*.6):0)+(style===2&&age===0?.45:0),lead?(signature?7:8)+sustain+(kick?1:0):15)
+    const echo=answer&&(!lead||style!==1)&&!breakdown&&part!==5
     tone(1,echo?note(root+12,answer[1]+transpose):arp,
-     echo?11+f*.6:part===0||part===5||breakdown||hook||style===1?11+f*.65:15)
+     echo?11+f*.6:part===0&&b>=2||part===5||breakdown||hook||style===1?11+f*.65:15)
     const pad=note(root+12,chord+(s<8?4:2))
     tone(2,finale&&lead?mel-7:hook&&lead?mel-12:pad,hook&&lead?11+sustain:part===0&&b<2||part===9&&b>=6?15:13+Number(beat===0))
     const noise=breakdown?15:snare?Math.min(15,5+f):hat?Math.min(15,9+f*(beat===2?1:2)):kick&&f===0?9:15

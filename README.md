@@ -1,6 +1,10 @@
 # Mega KharBal Deluxe
 
-A shared-screen car soccer game for Genesis.
+A shared-screen car soccer game for Genesis by Jan Sikusi.
+
+![Mega KharBal Deluxe](Mega%20KharBal%20Deluxe/Press%20Kit/Banner.png)
+
+[1v1 goal](Mega%20KharBal%20Deluxe/Press%20Kit/1v1.mp4) · [2v2 aerial challenge](Mega%20KharBal%20Deluxe/Press%20Kit/2v2.mp4) · [Press kit](Mega%20KharBal%20Deluxe/Press%20Kit)
 
 ## Play
 
@@ -108,11 +112,11 @@ An amber roof symbol appears within 24 units of the ceiling or when the current 
 
 ### Arena cage
 
-Open OPTIONS or pause and change CAGE with left or right. ON draws a light mesh over the arena and sky, with a short team-colored rail at the wheels of a car driving on the ceiling. OFF is the default. Both settings show the wall mesh, posts and rails. OFF hides only the ceiling mesh and its contact marker. Both settings use identical physics.
+Open RULES on the match screen or pause and change CAGE with left or right. ON draws a light mesh over the arena and sky, with a short team-colored rail at the wheels of a car driving on the ceiling. OFF is the default. Both settings show the wall mesh, posts and rails. OFF hides only the ceiling mesh and its contact marker. Both settings use identical physics.
 
 ### Controls menu
 
-Open OPTIONS on the title screen or press Start during play. Each player uses their own D-pad. Up and down select a row. Left and right swap a button with the previous or next action. On MODE they toggle between AUTO and MAN. Press Start again to return. During a match, player one can also press B while paused to return to the title or A to restart the kickoff without changing the score.
+Open RULES on the match screen or press Start during play. Each player uses their own D-pad. Up and down select a row. Left and right swap a button with the previous or next action. On MODE they toggle between AUTO and MAN. Press Start again to return. During a match, player one can also press B while paused to return to the title or A to restart the kickoff without changing the score.
 
 - **AUTO** is the default. The D-pad drives and Skill powerslides.
 - **MAN** uses the D-pad to aim and Skill to accelerate on the ground. This replaces the powerslide. Air-roll works in either mode.
@@ -133,13 +137,8 @@ The camera scrolls horizontally and vertically. In solo play and Training it fol
 
 Run `node src/test.mjs` to rebuild the cartridge and test a subset of its emitted 68000 code. Checks cover driving, jumps, fuel, rebounds, contacts, scoring, projection, button assignments, tutorial progression, music packets, clock timing, overtime, rematches, stadium selection and ROM checksum. The harness bypasses startup, video, physical controller reads and hardware timing. Emulator and hardware playtests remain pending.
 
-This build supports two local controllers. Four human players, alternate car bodies and decals remain future work. A release license has yet to be chosen. Keep third-party game files, emulators and local build products out of Git.
+This build supports two local controllers. Four human players, alternate car bodies and decals remain future work. Keep third-party game files, emulators and local build products out of Git.
 
+## Licensing
 
-
-
-
-
-
-
-
+[MIT](LICENSE) covers code and documentation. [CC BY 4.0](Mega%20KharBal%20Deluxe/Press%20Kit/Media%20license.md) covers original art, music and promotional media. Include both notices with ROM distributions. No trademark rights are granted.

@@ -340,7 +340,7 @@ for(const mode of [0,1])for(const human of [0,1])for(const left of [0,1])for(con
  ram[duos]=mode;ram[vs]=human;ram[sides[0]]=left;ram[sides[1]]=right
  ram[colors[0]]=2;ram[colors[1]]=3
  video.length=0;run('launch','frame')
- const paint=video.filter(([port])=>port===0xc00000).map(([,v])=>v).slice(56)
+ const paint=video.filter(([port])=>port===0xc00000).map(([,v])=>v).slice(32)
  assert.deepEqual(paint.slice(0,4),[0x4e6,0x082,0x608,0xa2e])
  for(const side of [0,1]){
   const tint=paint[side?3:0]
@@ -831,7 +831,7 @@ console.log('Boosted crossing, height chevrons and both fuel gauges passed')
 import {seed,layout,followThrough,music,stadium,songPos,lesson} from './build.mjs'
 import {scores,stride} from './music.mjs'
 import {stadiums,crest} from './stadiums.mjs'
-import {crestBase,caption} from './art.mjs'
+import {crestBase,caption,veilCaption,veilTile} from './art.mjs'
 ram.fill(0);run('init','wait')
 function packet(){
  video.length=0;run('sound','soundDone')
@@ -864,7 +864,7 @@ function coach(text){
  run('frame','wait');video.length=0;run('render','input')
  const offset=video.findIndex(([a,v])=>a===0xc00004&&v===0x50900003)
  assert.ok(offset>=0)
- assert.deepEqual(video.slice(offset+1,offset+25).map(([,v])=>v),caption(text.padEnd(24)))
+ assert.deepEqual(video.slice(offset+1,offset+25).map(([,v])=>v),veilCaption(text.padEnd(24)))
 }
 function enjoyMove(message){
  const stage=ram[lesson],x=ram[X],z=ram[p.z]
@@ -977,7 +977,8 @@ function checkClock(expected){
  run('frame','wait');video.length=0;run('render','input')
  const slot=video.findIndex(([a,v])=>a===0xc00004&&v===(ram[overview]?0x40980003:0x50980003))
  assert.ok(slot>=0)
- assert.deepEqual(video.slice(slot+1,slot+17).map(([,v])=>v===caption(' ')[0]?0:v),[...expected].map(c=>c===' '?0:caption(c)[0]))
+ const glyphs=ram[overview]?caption:veilCaption,blank=ram[overview]?0:veilTile
+ assert.deepEqual(video.slice(slot+1,slot+17).map(([,v])=>v),[...expected].map(c=>c===' '?blank:glyphs(c)[0]))
 }
 reset();assert.equal(ram[rule],0);assert.equal(ram[seconds],300)
 for(let n=0;n<179;n++)run('update')

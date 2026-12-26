@@ -4,7 +4,7 @@ import {writeFileSync,mkdirSync} from 'node:fs'
 import {kickoffs,kickoffCount,kickoffBytes} from './kickoffs.mjs'
 import {names,scores,stride,initFM,cues} from './music.mjs'
 import {stadiums,crest} from './stadiums.mjs'
-import {numerals,homeRows,formatRows,matchRows,skyBase,skyArt,crestBase,startWord,weave,roofTrack,ballGuide,gauge,roofWarning,roofHit,groundRing,tether,streak,exhaust,carFrames,dusk,playerTags,buildPitch,beacon,marker,lobby,tiles,map,palette,cars,ball,digits,shadow,jet,caption} from './art.mjs'
+import {numerals,veilNumerals,veilTile,veilCaption,homeRows,formatRows,matchRows,skyBase,skyArt,crestBase,startWord,weave,roofTrack,ballGuide,gauge,roofWarning,roofHit,groundRing,tether,streak,exhaust,carFrames,dusk,playerTags,buildPitch,beacon,marker,lobby,tiles,map,palette,cars,ball,digits,shadow,jet,caption} from './art.mjs'
 const rom=Buffer.alloc(1048576), labels=new Map(),refs=[]
 let pc=0,serial=0
 const w=(...words)=>{for(const x of words){rom.writeUInt16BE(x&65535,pc);pc+=2}}
@@ -34,7 +34,7 @@ const write=()=>{w(0x33c0);long(data)}
 long(0xffff00);long(0x200)
 while(pc<256)long(0x200)
 rom.fill(32,256,512)
-for(const [offset,str] of [[256,'SEGA GENESIS'],[272,'(C)HOME 2026.DEC'],[288,'MEGA KHARBAL DELUXE'],[336,'MEGA KHARBAL DELUXE'],[384,'GM 00000000-00'],[400,'J'],[496,'JUE']])rom.write(str,offset)
+for(const [offset,str] of [[256,'SEGA GENESIS'],[272,'(C)JAN SIKUSI 26'],[288,'MEGA KHARBAL DELUXE'],[336,'MEGA KHARBAL DELUXE'],[384,'GM 00000000-00'],[400,'J'],[496,'JUE']])rom.write(str,offset)
 pc=416;long(0);long(rom.length-1);long(0xff0000);long(0xffffff)
 pc=512
 w(0x46fc,0x2700,0x1039);long(0xa10001);w(0x200,15)
@@ -74,23 +74,27 @@ const limits=[0,1,3,5,7,9]
 const ruleNames=['5 MIN ','1 GOAL','3 GOAL','5 GOAL','7 GOAL','9 GOAL'].map(caption)
 const winNames=['   LEFT WINS    ','   RIGHT WINS   '].map(caption)
 const words=Object.fromEntries(['OVERTIME','TO ','FINAL','START REMATCH','B TITLE','NEXT ',':','GOAL'].map(t=>[t,caption(t)]))
+const veilWords=Object.fromEntries(['OVERTIME','TO ',':'].map(t=>[t,veilCaption(t)]))
 const levels=['EASY  ','MEDIUM','HARD  '].map(caption)
 const cageLabels=['OFF ','ON  '].map(caption)
 const dragLabels=['OFF ','LOW ','MED ','HIGH'].map(caption)
 const modes=[caption('AUTO'),caption('MAN ')]
-const letters=caption('ABC'),cursor=caption('X')[0]
+const letters=caption('ABC'),veilLetters=veilCaption('ABC'),cursor=caption('X')[0]
 const titleMap=lobby('home'),formatMap=lobby('format'),matchMap=lobby('match'),captionDigits=caption('12')
 const playWord=caption('PLAY'),clearWord=caption('    '),formats=['1V1','2V2'].map(caption)
 const paints=[['ICE',0xee0,0xc80],['FIRE',0x08e,0x046],['LIME',0x4e6,0x082],['PINK',0xa2e,0x608],['GOLD',0x0ee,0x088],['VIOLET',0xe6a,0x826]]
 const choices=[['1V1','2V2'],['BOT','HUMAN'],['LEFT','RIGHT'],['LEFT','RIGHT'],...Array(2).fill(paints.map(p=>p[0]))].map(list=>list.map(str=>caption(str.padEnd(6))))
 const savedFormat=0x80b2,secondRow=0x80b4
-const free=caption('     FREE PLAY      ')
+const free=caption('     FREE PLAY      '),freeVeil=veilCaption('     FREE PLAY      ')
+const matchVeil=veilCaption(' MEGA KHARBAL DELUXE')
+const windowGlass=Buffer.alloc(256)
+for(let i=0;i<128;i++)windowGlass.writeUInt16BE(veilTile,i*2)
 const stadium=0x8d00,music=0x8d02,songPos=0x8d04,lesson=0x8d06,lastPrompt=0x8d08
 const venueChoices=[stadiums.map(v=>v.name),['AUTO',...names,'OFF']].map(values=>values.map(t=>caption(t.padEnd(6))))
 const followThrough=0x8d0e,goalHold=0x8d18,resultFrames=90
 const instructions=['','DRIVE INTO THE BALL','PRESS @ TO JUMP','DOUBLE TAP @ TO JUMP','HOLD # TO BOOST','JUMP @  TAP UP  HOLD #','SCORE AT EITHER END','COMPLETE  START TO EXIT','STEER HOLD % TO DRIVE','TAP UP TO RAISE NOSE','HOLD # TO CLIMB','RELEASE UP THEN TAP UP','NICE HIT','GOOD JUMP','DOUBLE JUMP','BOOST ACTIVE','NICE CLIMB','GOAL']
-const prompts=instructions.map(t=>caption(t.replace(/[@#%]/g,' ').padEnd(24)))
-const tutorialLabel=caption('      TUTORIAL      ')
+const prompts=instructions.map(t=>veilCaption(t.replace(/[@#%]/g,' ').padEnd(24)))
+const tutorialLabel=caption('      TUTORIAL      '),tutorialVeil=veilCaption('      TUTORIAL      ')
 function nameBytes(table){
  const bytes=Buffer.alloc(4096)
  table.forEach((n,i)=>bytes.writeUInt16BE(n,i*2))
@@ -134,7 +138,8 @@ if(tiles.length>1495)upload(0xb000,Buffer.concat(tiles.slice(1495)))
 upload(0xa000,weave)
 upload(0xc000,nameTable);
 for(const port of [0xa10003,0xa10005]){byte(port+6,64);byte(port,64)}
-out(ctrl,0x8b00);out(ctrl,0x8334);upload(0xd000,nameTable.subarray(0,256))
+// The close-camera bar is this strip. Clear pixels show the pitch.
+out(ctrl,0x8b00);out(ctrl,0x8334);upload(0xd000,windowGlass)
 const car=base=>({x:base,y:base+2,z:base+4,v:base+6,pad:base+8,prev:base+10,fuel:base+12,fire:base+14,score:base+16,dir:base+18,angle:base+20,raw:base+22,old:base+24,row:base+26,edge:base+28,vx:base+0x200,vy:base+0x202,fx:base+0x204,fy:base+0x206,fz:base+0x208,manual:base+0x20a,roll:base+0x20c,timer:base+0x20e,spent:base+0x210,thrust:base+0x212,drive:base+0x214,slide:base+0x216,pitch:base+0x218,trim:base+0x21a,loaded:base+0x21c,held:base+0x21e})
 const players=[car(0x8000),car(0x8020)]
 const roster=[...players,car(0x8300),car(0x8320)]
@@ -188,7 +193,7 @@ players.forEach((p,i)=>{
 set(duos,0);set(training,0);set(sides[0],0);set(sides[1],1)
 set(colors[0],0);set(colors[1],1);set(row,0);set(menuPage,0)
 mark('title');set(sfx,0);set(finished,0);set(lesson,0);cmd(0xc0600000);dusk.forEach(x=>out(data,x))
-out(ctrl,0x8104);cmd(0xc0000000);palette.forEach(x=>out(data,x));upload(0xe000,titleBytes);scroll(true)
+out(ctrl,0x8104);upload(skyBase*32,skyArt(0));cmd(0xc0000000);palette.forEach(x=>out(data,x));upload(0xe000,titleBytes);scroll(true)
 test(training);unless(eq,()=>{load(savedFormat);save(duos);set(training,0)})
 set(menuPage,0);set(secondRow,0);set(home,0);set(row,0)
 set(title,1);set(options,0)
@@ -206,7 +211,8 @@ for(const [i,v] of stadiums.entries()){
  })
 }
 mark('venueDone')
-vram(0xd090);map.slice(72,96).forEach(n=>out(data,n))
+// Repaint the glass. A copied sky tile would turn the bar solid again.
+upload(0xd000,windowGlass)
 
 set(title,0);set(options,0);set(home,0)
 // Bind goal trim and car palettes to the same side selections, even
@@ -220,10 +226,10 @@ teamPalettes()
 out(ctrl,0x8230);out(ctrl,0x8406)
 for(const base of [0xc000,0xd000]){
 vram(base+20)
-test(training);unless(ne,()=>map.slice(10,30).forEach(n=>out(data,n)))
+test(training);unless(ne,()=>{(base===0xd000?matchVeil:map.slice(10,30)).forEach(n=>out(data,n))})
 test(training);unless(eq,()=>{
- test(lesson);unless(ne,()=>free.forEach(n=>out(data,n)))
- test(lesson);unless(eq,()=>tutorialLabel.forEach(n=>out(data,n)))
+ test(lesson);unless(ne,()=>(base===0xd000?freeVeil:free).forEach(n=>out(data,n)))
+ test(lesson);unless(eq,()=>(base===0xd000?tutorialVeil:tutorialLabel).forEach(n=>out(data,n)))
 })
 }
 out(ctrl,0x8144)
@@ -548,13 +554,28 @@ test(title);unless(eq,()=>go('drawTitle'))
 test(finished);unless(eq,()=>go('drawResult'))
 test(options);branch(ne,'drawMenu');go('render')
 function line(row){vram(0xc000+128*(10+row)+24)}
-function textLine(t){words[t].forEach(n=>out(data,n))}
-function digit(a){load(a);add(numerals[0]);write()}
-function pair(a){
+function textLine(t){
+ words[t].forEach((plain,i)=>{
+  test(overview);unless(eq,()=>out(data,plain))
+  test(overview);unless(ne,()=>out(data,veilWords[t][i]))
+ })
+}
+function digit(a,hud=false){
+ if(!hud){load(a);add(numerals[0]);write();return}
+ test(overview);unless(eq,()=>{load(a);add(numerals[0]);write()})
+ test(overview);unless(ne,()=>{load(a);add(veilNumerals[0]);write()})
+}
+function pair(a,hud=false){
  const tens=0x8d2c,units=0x8d2e
  load(a);w(0xc1fc,1,0x323c,10,0x81c1);save(tens)
  w(0xc1fc,10,0x4440);plus(a);save(units)
- digit(tens);digit(units)
+ digit(tens,hud);digit(units,hud)
+}
+function gap(n){
+ for(let i=0;i<n;i++){
+  test(overview);unless(eq,()=>out(data,0))
+  test(overview);unless(ne,()=>out(data,veilTile))
+ }
 }
 mark('finish');cue(6);set(finished,1);go('wait')
 mark('drawResult')
@@ -1536,7 +1557,7 @@ test(lesson);unless(eq,()=>{
      if(action<0)out(data,tile)
      else{
       load(key(0,action))
-      masks.forEach((m,k)=>{cmp(m);unless(ne,()=>out(data,letters[k]))})
+      masks.forEach((m,k)=>{cmp(m);unless(ne,()=>out(data,veilLetters[k]))})
      }
     })
    })
@@ -1556,22 +1577,22 @@ mark('poses')
 test(training);unless(ne,()=>{
  test(overview);unless(eq,()=>vram(0xc098))
  test(overview);unless(ne,()=>vram(0xd098))
- pair(p1.score);out(data,0);out(data,0)
+ pair(p1.score,true);gap(2)
  test(limit);unless(eq,()=>{
-  textLine('TO ');digit(limit);for(let i=0;i<4;i++)out(data,0)
+  textLine('TO ');digit(limit,true);gap(4)
  })
  test(limit);unless(ne,()=>{
   test(seconds);unless(ne,()=>textLine('OVERTIME'))
   test(seconds);unless(eq,()=>{
    const minutes=0x8d30,rest=0x8d32
-   out(data,0);out(data,0)
+   gap(2)
    load(seconds);w(0xc1fc,1,0x323c,60,0x81c1);save(minutes)
    w(0xc1fc,60,0x4440);plus(seconds);save(rest)
-   digit(minutes);textLine(':');pair(rest)
-   out(data,0);out(data,0)
+   digit(minutes,true);textLine(':');pair(rest,true)
+   gap(2)
   })
  })
- out(data,0);out(data,0);pair(p2.score)
+ gap(2);pair(p2.score,true)
 })
 for(const [i,p] of objects.slice(0,4).entries())active(i,()=>{
  load(p.index);minus(p.loaded);unless(eq,()=>{
@@ -1719,8 +1740,9 @@ test(menuPage);unless(eq,()=>{
  showFormatMark()
  go('input')
 })
-drawCursors(homeRows)
-vram(0xfc00);out(data,0);out(data,0)
+for(const [i,y] of homeRows.entries()){
+ load(row);cmp(i);unless(ne,()=>previewCars([[y,10],[y,28]]))
+}
 go('input')
 mark('setup')
 function cycle(a,d,n){
@@ -1820,7 +1842,7 @@ rom.writeUInt16BE(sum&65535,398)
 mkdirSync('build',{recursive:true})
 writeFileSync('build/mega-kharbal-deluxe.bin',rom)
 console.log(pc,'bytes used,',tiles.length,'tiles')
-export {titleMap,seed,layout,sfx,rule,limit,seconds,subsecond,finished,palRegion,followThrough,music,stadium,songPos,lesson,countdown,physicalTile,difficulty,cage,ceiling,gaugeRam,history,fxTable,initial,pitchMap,verticalPan,offscreen,pan,overview,drag,roster,title,row,training,colors,sides,duos,options,key,objects,rom,labels,players,X,Y,Z,VX,VY,VZ,vs,delay,menuPage}
+export {windowGlass,matchVeil,titleMap,seed,layout,sfx,rule,limit,seconds,subsecond,finished,palRegion,followThrough,music,stadium,songPos,lesson,countdown,physicalTile,difficulty,cage,ceiling,gaugeRam,history,fxTable,initial,pitchMap,verticalPan,offscreen,pan,overview,drag,roster,title,row,training,colors,sides,duos,options,key,objects,rom,labels,players,X,Y,Z,VX,VY,VZ,vs,delay,menuPage}
 
 
 

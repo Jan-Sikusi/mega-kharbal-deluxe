@@ -267,6 +267,14 @@ export const startWord=[...'START'].map(c=>startLetters[c])
 export const caption=s=>Array.from(s,c=>tile((x,y)=>pixel(c,x-1,y)?6:0))
 export const numerals=caption('0123456789')
 if(numerals.some((id,i)=>id!==numerals[0]+i))throw Error('HUD digits must be contiguous')
+// Odd pixels keep the dark plate. Even pixels are clear, so the pitch
+// shows through the window and the bar reads as half-transparent glass.
+const glass=tile((x,y)=>((x+y)&1)?1:0)
+const glassGlyph=c=>tile((x,y)=>pixel(c,x-1,y)?6:((x+y)&1)?1:0)
+export const veilTile=glass
+export const veilCaption=s=>Array.from(s,glassGlyph)
+export const veilNumerals=Array.from('0123456789',c=>tile((x,y)=>pixel(c,x-1,y)?6:((x+y)&1)?1:0,true))
+if(veilNumerals.some((id,i)=>id!==veilNumerals[0]+i))throw Error('Veil digits must be contiguous')
 map.splice(10,20,...Array.from(' MEGA KHARBAL DELUXE',c=>tile((x,y)=>pixel(c,x-1,y)?6:1)))
 
 export const shadow=tiles.length
@@ -277,7 +285,7 @@ for(const height of [1,.84,.68])bake(scale=>sprite((x,y)=>{
 export const jet=sprite((x,y)=>Math.abs(x-8)+Math.abs(y-8)<5?(x%2?11:10):0)
 
 // Title and setup use a separate name table. The pitch remains resident.
-export const homeRows=[10,18,21]
+export const homeRows=[14,18,22]
 export const formatRows=[10]
 export const matchRows=[8,10,12,14,16,18,20,22,24]
 export const titleRows=homeRows
@@ -320,10 +328,23 @@ export function lobby(page='home'){
  label(31,4,'DELUXE')
  label(12,5,'ROCKET CAR SOCCER')
  if(page==='home'){
-  label(9,homeRows[0],'PLAY')
-  label(9,homeRows[1],'TRAINING')
-  label(9,homeRows[2],'TUTORIAL')
-  label(14,27,'START')
+  // Reuse the stadium horizon and extend its colors down the rails.
+  for(let y=0;y<5;y++)for(let x=0;x<40;x++)table[(7+y)*64+x]=map[(2+y)*64+x]
+  for(const [x,color] of [[0,7],[39,10]]){
+   const rail=tile((u,v)=>(u+v)%8<2?color:1)
+   const trim=tile((u,v)=>v===0?color:1)
+   for(let y=12;y<26;y++)table[y*64+x]=rail
+   for(let i=0;i<20;i++)table[26*64+Math.abs(x-i)]=trim
+   for(let i=0;i<4;i++)table[3*64+Math.abs(x-i)]=trim
+  }
+  for(const [i,y] of homeRows.entries()){
+   for(let x=8;x<32;x++){
+    table[(y-1)*64+x]=tile((u,v)=>v===7?5:1)
+    table[(y+1)*64+x]=tile((u,v)=>v===0?5:1)
+   }
+   label(16,y,['  PLAY','TRAINING','TUTORIAL'][i])
+  }
+  label(8,27,'UP DOWN     START OR A')
  }else if(page==='format'){
   function card(x0,x1,y,color){
    const cap=tile((u,v)=>v<3?color:1)
