@@ -1,0 +1,12 @@
+/project-hub/
+/build/
+*.bin
+*.mdx
+*.gen
+*.rom
+*.zip
+*.sav
+*.srm
+.env*
+.vscode/
+.idea/
