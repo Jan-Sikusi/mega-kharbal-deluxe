@@ -1,15 +1,16 @@
 // Execute the emitted integer game loop in isolation. No VDP or I/O model.
 import assert from 'node:assert/strict'
-import {pitchMap,verticalPan,offscreen,pan,overview,drag,roster,title,row,training,colors,sides,duos,options,key,objects,rom,labels,players,X,Y,Z,VX,VY,VZ,vs,delay,menuPage} from './build.mjs'
+import {audioFault,pitchMap,verticalPan,offscreen,pan,overview,drag,roster,title,row,training,colors,sides,duos,options,key,objects,rom,labels,players,X,Y,Z,VX,VY,VZ,vs,delay,menuPage} from './engine.mjs'
 const ram=new Int16Array(65536),[p,q]=players
 const signed=x=>x<<16>>16
 const video=[],effects=[]
 const streamed=[]
 let d2,d3,address,pc,d1,d=0,flags=0
 function word(){const x=rom.readUInt16BE(pc);pc+=2;return x}
-function run(label,stop="frame"){
+function run(label,stop="frame",blocked=0,version=0x81){
  pc=labels.get(label)
- for(let n=0;n<10000;n++){
+ const budget=label==='boot'?220000:10000
+ for(let n=0;n<budget;n++){
   if(pc===labels.get(stop))return
   const op=word()
   if((op>>12)===6){
@@ -20,7 +21,19 @@ function run(label,stop="frame"){
    continue
   }
   switch(op){
-   case 0x0839:word();pc+=4;flags=0;continue // chip ready
+   case 0x46fc:assert.equal(word(),0x2700);continue
+   case 0x1039:assert.equal(rom.readUInt32BE(pc),0xa10001);pc+=4;d=version;break
+   case 0x200:d&=word();break
+   case 0x3039:assert.equal(rom.readUInt32BE(pc),0xc00004);pc+=4;d=0;break
+   case 0x303c:d=word();break
+   case 0x4298:assert.ok(address>=0xff0000&&address<=0xfffffc)
+    ram[address&65535]=ram[(address+2)&65535]=0;address+=4;flags=0;continue
+   case 0x51c8:{const base=pc,delta=signed(word());if(--d>=0)pc=base+delta;continue}
+   case 0x0839:{
+    const bit=word(),port=rom.readUInt32BE(pc);pc+=4
+    assert.ok(port===0xa11100&&bit===0||port===0xa04000&&bit===7)
+    flags=Number(port===blocked);continue
+   }
    case 0x13d8:{const port=rom.readUInt32BE(pc);pc+=4;video.push([port,rom[address++]]);continue}
    case 0x13fc:{const val=word();video.push([rom.readUInt32BE(pc),val]);pc+=4;continue}
    case 0x33fc:{const val=word();video.push([rom.readUInt32BE(pc),val]);pc+=4;continue}
@@ -43,7 +56,7 @@ function run(label,stop="frame"){
    case 0xd1c0:address+=d;continue
    case 0x23f8:{const a=word();effects.push(ram[a]&65535,ram[a+2]&65535);pc+=4;continue}
    case 0x23d8:streamed.push(rom.subarray(address,address+4));address+=4;pc+=4;continue
-   case 0x41f9:address=rom.readUInt32BE(pc);pc+=4;if(rom.readUInt16BE(pc)===0x303c)pc+=14;continue // skip ROM-to-VDP upload loop
+   case 0x41f9:address=rom.readUInt32BE(pc);pc+=4;if(label!=='boot'&&rom.readUInt16BE(pc)===0x303c)pc+=14;continue // isolate frame writes outside boot
    case 0x7000:d=0;break
    case 0x33c0:video.push([rom.readUInt32BE(pc),d&65535]);pc+=4;continue
    case 0xe548:d<<=2;break
@@ -401,7 +414,7 @@ reset();ram[q.pad]=32;run('physics')
 ram[q.prev]=32;ram[q.pad]=2+8;run('physics')
 assert.deepEqual([ram[q.angle],ram[q.dir],ram[q.pitch]],[20,5,-1])
 console.log('Relative yaw, diagonal pitch, roll modifier and landing passed')
-import {initial} from './build.mjs'
+import {initial} from './engine.mjs'
 // Replay the actual name-table port writes and verify every entering tile
 // through horizontal and vertical wraps, including diagonal reversals.
 reset();ram[vs]=0
@@ -429,7 +442,7 @@ assert.equal(ram[VX],-16);assert.equal(ram[p.score],0)
 ram[Z]=251;ram[VZ]=12;step();assert.equal(ram[Z],252);assert.ok(ram[VZ]<0)
 console.log('Scrolling cache, corners, ball beacon, roof and crossbar passed')
 
-import {fxTable,history} from './build.mjs'
+import {fxTable,history} from './engine.mjs'
 import {groundRing,exhaust} from './art.mjs'
 reset();ram[training]=1;ram[p.y]=32
 for(let i=0;i<6;i++)step(8)
@@ -462,7 +475,7 @@ assert.equal(ram[p.pitch],0)
 step();step(1);assert.equal(ram[p.pitch],1)
 console.log('Held takeoff direction, altitude hold, glide, trail and smoke decay passed')
 
-import {gaugeRam} from './build.mjs'
+import {gaugeRam} from './engine.mjs'
 import {gauge,roofWarning,roofHit} from './art.mjs'
 reset()
 const warningSlot=fxTable+40*8
@@ -582,7 +595,7 @@ reset();ram[p.z]=80;ram[p.v]=-16;ram[p.vy]=16
 for(let i=0;i<4;i++)step(16)
 assert.equal(ram[p.v],0);assert.equal(ram[p.vy],0)
 console.log('Roof release, steering grace, retained momentum, jump reserve and flight braking passed')
-import {cage,ceiling} from './build.mjs'
+import {cage,ceiling} from './engine.mjs'
 import {tiles} from './art.mjs'
 reset();ram[p.z]=88;ram[p.v]=6;ram[p.score]=3
 assert.equal(ram[cage],0)
@@ -594,7 +607,7 @@ for(const value of [1,0]){
  assert.deepEqual([ram[p.z],ram[p.v],ram[p.score]],[88,6,3])
 }
 console.log('Permanent wall mesh and in-match toggle passed')
-import {difficulty} from './build.mjs'
+import {difficulty} from './engine.mjs'
 reset()
 assert.equal(ram[difficulty],1)
 ram[options]=1;ram[p.edge]=1;run('settings','wait')
@@ -630,7 +643,7 @@ for(let level=0;level<3;level++){
 }
 
 
-import {countdown,physicalTile} from './build.mjs'
+import {countdown,physicalTile} from './engine.mjs'
 import {weave,roofTrack,ballGuide} from './art.mjs'
 for(const [key,axis,bound,sign] of [[8,'x',1036,1],[4,'x',-716,-1],[2,'y',432,1],[1,'y',-208,-1]]){
  reset();ram[training]=1;ram[p[axis]]=bound
@@ -828,7 +841,7 @@ for(const fuel of [0,1,69,137,138]){
 }
 console.log('Boosted crossing, height chevrons and both fuel gauges passed')
 
-import {seed,layout,followThrough,music,stadium,songPos,lesson} from './build.mjs'
+import {seed,layout,followThrough,music,stadium,songPos,lesson} from './engine.mjs'
 import {scores,stride} from './music.mjs'
 import {stadiums,crest} from './stadiums.mjs'
 import {crestBase,caption,veilCaption,veilTile} from './art.mjs'
@@ -970,7 +983,7 @@ for(let i=0;i<60;i++)step()
 coach('JUMP A  TAP UP  HOLD C')
 console.log('Climb prompts, held Up, remapped boost and landing retry passed')
 
-import {rule,limit,seconds,subsecond,finished,palRegion,sfx} from './build.mjs'
+import {rule,limit,seconds,subsecond,finished,palRegion,sfx} from './engine.mjs'
 import {sections,ticks,cues} from './music.mjs'
 import {numerals} from './art.mjs'
 function checkClock(expected){
@@ -1077,3 +1090,27 @@ assert.ok(layouts.size>15)
 console.log('All 768 kickoff configurations and consecutive rerolls passed')
 
 for(const offset of [288,336])assert.equal(rom.toString('ascii',offset,offset+48).trim(),'MEGA KHARBAL DELUXE')
+
+// Run the emitted reset path with dirty work RAM and simulated hardware status.
+assert.equal(rom.readUInt32BE(4),labels.get('boot'))
+for(let i=8;i<256;i+=4)assert.equal(rom.readUInt32BE(i),labels.get('fault'))
+for(const blocked of [0,0xa11100,0xa04000]){
+ for(const version of [0x80,0x81,0xc1]){
+  ram.fill(-1);video.length=0
+  run('boot','wait',blocked,version)
+  assert.equal(ram[title],1)
+  assert.equal(ram[palRegion],version&64)
+  assert.equal(ram[0xfffc],0)
+  assert.equal(ram[audioFault],Number(blocked!==0))
+  assert.equal(video.some(([a,v])=>a===0xa14000&&v===0x53454741),!!(version&15))
+  assert.ok(video.some(([a,v])=>a===0xc00004&&v===0x8144))
+  assert.equal(video.some(([a])=>a===0xa04000),!blocked)
+  video.length=0;run('sound','soundDone',blocked)
+  if(blocked)assert.equal(video.length,0)
+  else {
+   run('sound','soundDone',0xa04000)
+   assert.equal(ram[audioFault],1)
+  }
+ }
+}
+console.log('Cold boot, RAM clearing, TMSS, region and sound timeout checks passed')

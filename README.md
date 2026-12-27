@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/Jan-Sikusi/mega-kharbal-deluxe/main/Mega%20KharBal%20Deluxe/Mega%20KharBal%20Deluxe.bin"><img src="Mega%20KharBal%20Deluxe/Press%20Kit/Download.svg" width="392" alt="Download the ROM"></a><br>
-  <small>Genesis / Mega Drive · 1 MiB .bin &middot; <a href="LICENSE">Code license</a> &middot; <a href="Mega%20KharBal%20Deluxe/Media%20license.md">Media license</a></small>
+  <small>Genesis / Mega Drive · 2 MiB .bin &middot; <a href="LICENSE">Code license</a> &middot; <a href="Mega%20KharBal%20Deluxe/Media%20license.md">Media license</a> &middot; <a href="Mega%20KharBal%20Deluxe/SGDK-LICENSE.txt">SGDK license</a></small>
 </p>
 
 ![Mega KharBal Deluxe promotional banner](Mega%20KharBal%20Deluxe/Press%20Kit/Banner.png)
@@ -15,7 +15,7 @@
 
 Download [Mega KharBal Deluxe.bin](https://raw.githubusercontent.com/Jan-Sikusi/mega-kharbal-deluxe/main/Mega%20KharBal%20Deluxe/Mega%20KharBal%20Deluxe.bin) and open it in a Genesis emulator. Select standard three-button pads. Try **Training** for unlimited boost or **Tutorial** for guided practice.
 
-To build from source, run `node src/build.mjs` with Node.js 20. The ROM lands in `build/mega-kharbal-deluxe.bin`. No dependencies are needed.
+The downloadable ROM was tested on a Hyperkin MegaRetroN HD using an EverDrive. See [Build from source](#build-from-source) to reproduce it.
 
 ## Screenshots
 
@@ -73,7 +73,7 @@ The soundtrack combines three YM2612 FM voices for the kick, bass and keys with 
 
 The audio driver uses the [YM2612 register reference](https://www.plutiedev.com/ym2612-registers) and [Z80 bus documentation](https://www.plutiedev.com/using-the-z80) as technical references.
 
-Run `node src/preview.mjs` to rebuild the ROM and write a stadium artwork comparison and three WAV listening copies to `build/`. The comparison shows separate skyline and midfield crops. The WAVs approximate the chip output from the same register data.
+Run `node src/preview.mjs` to write a stadium artwork comparison and three WAV listening copies to `build/`. The comparison shows separate skyline and midfield crops. The WAVs approximate the chip output from the same register data.
 
 ### Kickoff
 
@@ -152,15 +152,29 @@ The game uses quarter-pixel velocities, diminishing bounces and separate gravity
 
 The camera scrolls horizontally and vertically. In solo play and Training it follows the driver, leading toward the ball. A white ring at the screen edge marks an offscreen ball. In local multiplayer the camera frames both human drivers and the ball, switching to an overview when they spread apart. The Genesis keeps a moving 64 by 32 tile section of the arena in video memory, updating just the rows and columns entering view. The ball and cars use four apparent sizes based on depth and altitude. Shadows stay directly below them and shrink as they rise. Inspired by [BX3D](https://www.bxfoundry.com/bx3d/), the build precomputes 896 views of a voxel car across eight headings, seven pitch angles, four rolls and four sizes. Each active car has a 128-byte graphics slot. A new pose streams from ROM only when the view changes. Both teams share the views with different palettes. The sunset, skyline and floodlights use a dedicated palette. Both field views share a library of repeated and mirrored tiles. There is no runtime polygon renderer.
 
+## Build from source
+
+Use Node.js 20 and [SGDK](https://github.com/Stephane-D/SGDK) 2.11 on Windows. From the project root, run
+
+```powershell
+node src/build.mjs "C:/path/to/sgdk" --verify
+```
+
+If the GDK environment variable points to SGDK, omit the path. The build writes `build/mega-kharbal-deluxe.bin`. The optional `--verify` flag compares every byte with the ROM linked above. Omit it when building changes.
+
+SGDK handles startup, controllers, frame timing, video transfers and sound. The build links the generated 68000 gameplay routines at 0x20000 and reserves work RAM from 0xFF8000 through 0xFF9FFF for game state and frame data.
+
 ## Verification and scope
 
-Run `node src/test.mjs` to rebuild the cartridge and test a subset of its emitted 68000 code. Checks cover driving, jumps, fuel, rebounds, contacts, scoring, projection, button assignments, tutorial progression, music packets, clock timing, overtime, rematches, stadium selection and ROM checksum. The harness bypasses startup, video, physical controller reads and hardware timing. Emulator and hardware playtests remain pending.
+Run `node src/test.mjs` for the Node-only regression suite. It exercises the shared gameplay routines using a standalone test image in memory. It covers physics, controls, bots, kickoffs, match rules, tutorial progression and music data. Its simulated hardware checks apply to the test image. Verify the linked SGDK cartridge separately.
+
+The SGDK cartridge passed title, match start and reset checks in Genesis Plus GX. Scripted 1v1 and 2v2 comparisons matched the reference game for 2,451 frames each, including a goal and the next kickoff.
 
 This build supports two local controllers. Four human players, alternate car bodies and decals remain future work. Keep third-party game files, emulators and local build products out of Git.
 
 ## Licensing
 
-[MIT](LICENSE) covers code and documentation. [CC BY 4.0](Mega%20KharBal%20Deluxe/Press%20Kit/Media%20license.md) covers original art, music and promotional media. Include both notices with ROM distributions. No trademark rights are granted.
+[MIT](LICENSE) covers code and documentation. [CC BY 4.0](Mega%20KharBal%20Deluxe/Press%20Kit/Media%20license.md) covers original art, music and promotional media. Include both notices and the [SGDK license](Mega%20KharBal%20Deluxe/SGDK-LICENSE.txt) with ROM distributions. No trademark rights are granted.
 
 ## Promotional poster
 

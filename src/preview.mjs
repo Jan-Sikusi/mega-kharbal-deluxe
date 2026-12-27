@@ -1,7 +1,7 @@
 // Render the ROM's tile artwork and an approximate PSG listening copy.
 import fs from 'node:fs'
 import {deflateSync} from 'node:zlib'
-import {physicalTile,pitchMap} from './build.mjs'
+import {physicalTile,pitchMap} from './engine.mjs'
 import {tiles,skyBase,skyArt,crestBase,palette,caption} from './art.mjs'
 import {stadiums,crest} from './stadiums.mjs'
 import {names,scores,stride,patches} from './music.mjs'
