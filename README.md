@@ -1,8 +1,8 @@
 # Mega KharBal Deluxe
 
 <p align="center">
-  <a href="Mega%20KharBal%20Deluxe/Game.zip?raw=true"><img src="Mega%20KharBal%20Deluxe/Press%20Kit/Download.svg" width="392" alt="Download the ROM"></a><br>
-  <small>Genesis / Mega Drive · ZIP with the ROM and both licenses</small>
+  <a href="https://raw.githubusercontent.com/Jan-Sikusi/mega-kharbal-deluxe/main/Mega%20KharBal%20Deluxe/Mega%20KharBal%20Deluxe.bin"><img src="Mega%20KharBal%20Deluxe/Press%20Kit/Download.svg" width="392" alt="Download the ROM"></a><br>
+  <small>Genesis / Mega Drive · 1 MiB .bin &middot; <a href="LICENSE">Code license</a> &middot; <a href="Mega%20KharBal%20Deluxe/Media%20license.md">Media license</a></small>
 </p>
 
 ![Mega KharBal Deluxe promotional banner](Mega%20KharBal%20Deluxe/Press%20Kit/Banner.png)
@@ -13,7 +13,7 @@
 
 ## Play
 
-Extract [Game.zip](Mega%20KharBal%20Deluxe/Game.zip?raw=true) and open `Mega KharBal Deluxe.bin` in a Genesis emulator. Select standard three-button pads. Try **Training** for unlimited boost or **Tutorial** for guided practice.
+Download [Mega KharBal Deluxe.bin](https://raw.githubusercontent.com/Jan-Sikusi/mega-kharbal-deluxe/main/Mega%20KharBal%20Deluxe/Mega%20KharBal%20Deluxe.bin) and open it in a Genesis emulator. Select standard three-button pads. Try **Training** for unlimited boost or **Tutorial** for guided practice.
 
 To build from source, run `node src/build.mjs` with Node.js 20. The ROM lands in `build/mega-kharbal-deluxe.bin`. No dependencies are needed.
 
